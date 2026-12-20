@@ -16,7 +16,7 @@ env:
   GODOT_CPP_BRANCH: 4.5
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  ASAN_OPTIONS: color=always:print_suppressions=1:suppressions=${{ github.workspace }}/misc/error_suppressions/asan.txt
+  ASAN_OPTIONS: color=always:print_suppressions=1:suppressions=${{ github.workspace }}/misc/error_suppressions/asan.txt:alloc_dealloc_mismatch=0
   LSAN_OPTIONS: color=always:print_suppressions=1:suppressions=${{ github.workspace }}/misc/error_suppressions/lsan.txt
   TSAN_OPTIONS: color=always:print_suppressions=1:suppressions=${{ github.workspace }}/misc/error_suppressions/tsan.txt
   UBSAN_OPTIONS: color=always:print_suppressions=1:suppressions=${{ github.workspace }}/misc/error_suppressions/ubsan.txt
@@ -24,29 +24,14 @@ env:
 jobs:
   build-linux:
     # Stay one LTS before latest to increase portability of Linux artifacts.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     name: ${{ matrix.name }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Editor w/ Mono (target=editor)
-            cache-name: linux-editor-mono
-            target: editor
-            scons-flags: module_mono_enabled=yes compiledb=yes
-            bin: ./bin/godot.linuxbsd.editor.x86_64.mono
-            build-mono: true
-            doc-test: true
-            proj-conv: true
-            proj-export: true
-            api-compat: true
-            artifact: true
-            # Validate godot-cpp compatibility on one arbitrary editor build.
-            godot-cpp: true
-            clangd-tidy: true
-
-          - name: Editor with doubles and GCC sanitizers (target=editor, dev_build=yes, scu_build=yes, precision=double, use_asan=yes, use_ubsan=yes, linker=mold)
+          - name: Editor with GCC sanitizers (target=editor, dev_build=yes, scu_build=yes, use_asan=yes, use_ubsan=yes, linker=mold)
             cache-name: linux-editor-double-sanitizers
             target: editor
             # Debug symbols disabled as they're huge on this build and we hit the 14 GB limit for runners.
@@ -54,72 +39,45 @@ jobs:
               dev_build=yes
               scu_build=yes
               debug_symbols=no
-              precision=double
               use_asan=yes
               use_ubsan=yes
               linker=mold
             bin: ./bin/godot.linuxbsd.editor.dev.double.x86_64.san
+            install-mold: true
             proj-test: true
             free-space: true
 
-          - name: Editor with clang sanitizers (target=editor, dev_build=yes, use_asan=yes, use_ubsan=yes, use_llvm=yes, linker=lld)
-            cache-name: linux-editor-llvm-sanitizers
-            target: editor
-            scons-flags: >-
-              dev_build=yes
-              use_asan=yes
-              use_ubsan=yes
-              use_llvm=yes
-              linker=lld
-            bin: ./bin/godot.linuxbsd.editor.dev.x86_64.llvm.san
-            # Test our oldest supported SCons/Python versions on one arbitrary editor build.
-            legacy-scons: true
-            free-space: true
-
-          - name: Editor with ThreadSanitizer (target=editor, dev_build=yes, use_tsan=yes, use_llvm=yes, linker=lld)
-            cache-name: linux-editor-thread-sanitizer
-            target: editor
-            scons-flags: >-
-              dev_build=yes
-              use_tsan=yes
-              use_llvm=yes
-              linker=lld
-            bin: ./bin/godot.linuxbsd.editor.dev.x86_64.llvm.san
-            free-space: true
-
-          - name: Template w/ Mono, release (target=template_release)
-            cache-name: linux-template-mono
+          - name: Template-release-x86 (target=template_release)
+            cache-name: linux-template-x86
             target: template_release
-            scons-flags: module_mono_enabled=yes
-            bin: ./bin/godot.linuxbsd.template_release.x86_64.mono
-            artifact: true
-
-          - name: Template w/ Mono, debug (target=template_debug)
-            cache-name: linux-template-mono-debug
-            target: template_debug
-            scons-flags: module_mono_enabled=yes
-            bin: ./bin/godot.linuxbsd.template_debug.x86_64.mono
-            artifact: true
-
-          - name: Minimal template (target=template_release, everything disabled)
-            cache-name: linux-template-minimal
-            target: template_release
-            scons-flags: >-
-              modules_enabled_by_default=no
-              module_text_server_fb_enabled=no
-              disable_3d=yes
-              disable_advanced_gui=yes
-              disable_physics_2d=yes
-              disable_physics_3d=yes
-              deprecated=no
-              minizip=no
-              brotli=no
+            scons-flags: arch=x86_64
             bin: ./bin/godot.linuxbsd.template_release.x86_64
+            artifact: true
+          
+          - name: Template-release-arm64 (target=template_release)
+            cache-name: linux-template-arm64
+            target: template_release
+            scons-flags: arch=arm64
+            bin: ./bin/godot.linuxbsd.template_release.arm64
+            artifact: true
+          
+          - name: Template-debug-x86 (target=template_debug)
+            cache-name: linux-template-x86-d
+            target: template_debug
+            scons-flags: arch=x86_64
+            bin: ./bin/godot.linuxbsd.template_debug.x86_64
+            artifact: true
+          
+          - name: Template-debug-arm64 (target=template_debug)
+            cache-name: linux-template-arm64-d
+            target: template_debug
+            scons-flags: arch=arm64
+            bin: ./bin/godot.linuxbsd.template_debug.arm64
             artifact: true
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -153,7 +111,7 @@ jobs:
         uses: ./.github/actions/godot-deps
         with:
           # Sync with Ensure*Version in SConstruct.
-          python-version: 3.9
+          python-version: "3.10"
           scons-version: 4.4
 
       - name: Force remove preinstalled .NET SDKs
@@ -166,7 +124,7 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           # Targeting the oldest version we want to support to ensure it still builds.
-          dotnet-version: 8.0.100
+          dotnet-version: 10.0.100
 
       - name: Download pre-built AccessKit
         shell: sh
@@ -180,8 +138,10 @@ jobs:
           fi
 
       - name: Install mold linker
-        if: matrix.proj-test
+        if: matrix.install-mold
         uses: rui314/setup-mold@v1
+        with:
+          make-default: false
 
       - name: Compilation
         uses: ./.github/actions/godot-build

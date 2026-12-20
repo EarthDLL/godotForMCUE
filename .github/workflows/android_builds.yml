@@ -35,7 +35,7 @@ jobs:
             target: template_debug
             instrumented_tests: false
             scons-flags: arch=arm64
-          
+
           - name: Template arm64 (target=template_release, arch=arm64)
             cache-name: android-template-arm64-r
             target: template_release
@@ -47,7 +47,7 @@ jobs:
             target: template_debug
             instrumented_tests: false
             scons-flags: arch=x86_64
-          
+
           - name: Template x86_64 (target=template_release, arch=x86_64)
             cache-name: android-template-x86_64-r
             target: template_release

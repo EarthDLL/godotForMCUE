@@ -42,6 +42,7 @@ jobs:
               use_asan=yes
               use_ubsan=yes
               linker=mold
+              accesskit=no
             bin: ./bin/godot.linuxbsd.editor.dev.double.x86_64.san
             install-mold: true
             proj-test: true
@@ -50,28 +51,36 @@ jobs:
           - name: Template-release-x86 (target=template_release)
             cache-name: linux-template-x86
             target: template_release
-            scons-flags: arch=x86_64
+            scons-flags: >-
+              arch=x86_64
+              accesskit=no
             bin: ./bin/godot.linuxbsd.template_release.x86_64
             artifact: true
 
           - name: Template-release-arm64 (target=template_release)
             cache-name: linux-template-arm64
             target: template_release
-            scons-flags: arch=arm64
+            scons-flags: >-
+              accesskit=no
+              arch=arm64
             bin: ./bin/godot.linuxbsd.template_release.arm64
             artifact: true
 
           - name: Template-debug-x86 (target=template_debug)
             cache-name: linux-template-x86-d
             target: template_debug
-            scons-flags: arch=x86_64
+            scons-flags: >-
+              arch=x86_64
+              accesskit=no
             bin: ./bin/godot.linuxbsd.template_debug.x86_64
             artifact: true
 
           - name: Template-debug-arm64 (target=template_debug)
             cache-name: linux-template-arm64-d
             target: template_debug
-            scons-flags: arch=arm64
+            scons-flags: >-
+              arch=arm64
+              accesskit=no
             bin: ./bin/godot.linuxbsd.template_debug.arm64
             artifact: true
 

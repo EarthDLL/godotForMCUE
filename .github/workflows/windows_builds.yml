@@ -46,14 +46,14 @@ jobs:
             cache-name: windows-template-x86_64-r
             target: template_release
             scons-flags: werror=no
-            bin: ./bin/godot.windows.template_release.x86_64.console.exe
+            bin: ./bin/godot.windows.template_release.x86_64.mcue_build.exe
             compiler: msvc
 
           - name: Template-x86_64 (target=template_debug)
             cache-name: windows-template-x86_64
             target: template_debug
             scons-flags: werror=no
-            bin: ./bin/godot.windows.template_debug.x86_64.console.exe
+            bin: ./bin/godot.windows.template_debug.x86_64.mcue_build.exe
             compiler: msvc
 
           - name: Template-x86_32-r (target=template_release)
@@ -62,7 +62,7 @@ jobs:
             scons-flags: >-
               arch=x86_32
               werror=no
-            bin: ./bin/godot.windows.template_release.x86_32.console.exe
+            bin: ./bin/godot.windows.template_release.x86_32.mcue_build.exe
             compiler: msvc
 
           - name: Template-x86_32 (target=template_debug)
@@ -71,7 +71,7 @@ jobs:
             scons-flags: >-
               arch=x86_32
               werror=no
-            bin: ./bin/godot.windows.template_debug.x86_32.console.exe
+            bin: ./bin/godot.windows.template_debug.x86_32.mcue_build.exe
             compiler: msvc
 
 

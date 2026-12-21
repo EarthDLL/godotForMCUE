@@ -1,0 +1,17 @@
+# Generated using https://godot-build-options-generator.github.io
+
+extra_suffix = "mcue_build"
+d3d12 = "no"
+module_bmp_enabled = "no"
+module_camera_enabled = "no"
+module_dds_enabled = "no"
+module_enet_enabled = "no"
+module_fbx_enabled = "no"
+module_gridmap_enabled = "no"
+module_hdr_enabled = "no"
+module_interactive_music_enabled = "no"
+module_mobile_vr_enabled = "no"
+module_openxr_enabled = "no"
+module_theora_enabled = "no"
+module_vhacd_enabled = "no"
+module_webxr_enabled = "no"

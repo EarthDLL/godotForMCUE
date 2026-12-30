@@ -1,6 +1,5 @@
 # Generated using https://godot-build-options-generator.github.io
 
-extra_suffix = "mcue_build"
 d3d12 = "no"
 module_bmp_enabled = "no"
 module_camera_enabled = "no"

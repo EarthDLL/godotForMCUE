@@ -53,7 +53,7 @@ jobs:
               use_ubsan=yes
               linker=mold
               accesskit=no
-            bin: ./bin/godot.linuxbsd.editor.dev.double.x86_64.san
+            bin: ./bin/godot.linuxbsd.editor.dev.x86_64.san
             install-mold: true
             proj-test: true
             free-space: true

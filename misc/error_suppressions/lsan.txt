@@ -1,2 +1,8 @@
 # Supported suppression types are:
 # - leak
+
+# Mesa's Vulkan drivers report allocations from vkEnumeratePhysicalDevices as
+# leaked at process exit. These allocations are inside the Vulkan loader/driver,
+# not Godot, and the driver also spawns threads that LSan reports the same way.
+leak:vkEnumeratePhysicalDevices
+leak:asan_thread_start
